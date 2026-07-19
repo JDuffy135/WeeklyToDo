@@ -12,6 +12,7 @@ export interface Task {
   weekId: string; // Monday 'YYYY-MM-DD' of the week this task belongs to
   topicId: string;
   title: string;
+  description: string | null;
   timeOfDay: TimeOfDay | null;
   estimateMinutes: number | null;
   assignedDate: string | null; // date within the week, or null = weekly pool
@@ -36,17 +37,23 @@ export interface Week {
   carryoverHandled: boolean;
 }
 
+export interface Settings {
+  savedColors: string[];
+}
+
 export interface AppState {
   topics: Topic[];
   tasks: Task[];
   bundles: Bundle[];
   weeks: Record<string, Week>;
+  settings: Settings;
 }
 
 export interface NewTaskInput {
   weekId: string;
   topicId: string;
   title: string;
+  description?: string | null;
   timeOfDay?: TimeOfDay | null;
   estimateMinutes?: number | null;
   assignedDate?: string | null;
@@ -57,6 +64,7 @@ export type TaskPatch = Partial<
     Task,
     | 'topicId'
     | 'title'
+    | 'description'
     | 'timeOfDay'
     | 'estimateMinutes'
     | 'assignedDate'

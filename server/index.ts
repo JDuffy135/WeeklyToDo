@@ -9,9 +9,11 @@ import {
   bundleTasks,
   db,
   getBundle,
+  getSetting,
   getTask,
   getTopic,
   getWeek,
+  putSetting,
 } from './db.ts';
 
 const app = express();
@@ -33,11 +35,19 @@ function parseTimeOfDay(value: unknown): TimeOfDay | null {
   throw new ApiError(400, `invalid timeOfDay: ${value}`);
 }
 
+// Estimates are stored in minutes but snapped to the nearest quarter hour.
+// 0 is legal and means "less than 15 minutes".
 function parseEstimate(value: unknown): number | null {
   if (value == null || value === '') return null;
   const n = Number(value);
-  if (!Number.isFinite(n) || n <= 0) throw new ApiError(400, `invalid estimateMinutes: ${value}`);
-  return Math.round(n);
+  if (!Number.isFinite(n) || n < 0) throw new ApiError(400, `invalid estimateMinutes: ${value}`);
+  return Math.round(n / 15) * 15;
+}
+
+function parseDescription(value: unknown): string | null {
+  if (value == null) return null;
+  const s = String(value).trim();
+  return s === '' ? null : s;
 }
 
 const isDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
@@ -69,7 +79,20 @@ function nextSortOrder(weekId: string, assignedDate: string | null): number {
 
 app.get('/api/state', (_req, res) => {
   const weeks = Object.fromEntries(allWeeks().map((w) => [w.id, w]));
-  res.json({ topics: allTopics(), tasks: allTasks(), bundles: allBundles(), weeks });
+  const settings = { savedColors: getSetting<string[]>('savedColors', []) };
+  res.json({ topics: allTopics(), tasks: allTasks(), bundles: allBundles(), weeks, settings });
+});
+
+// ---------- settings ----------
+
+app.put('/api/settings/savedColors', (req, res) => {
+  const colors = req.body.colors;
+  if (!Array.isArray(colors) || colors.some((c) => typeof c !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(c))) {
+    throw new ApiError(400, 'colors must be an array of hex colors like #3b82f6');
+  }
+  const deduped = [...new Set(colors.map((c: string) => c.toLowerCase()))];
+  putSetting('savedColors', deduped);
+  res.json({ savedColors: deduped });
 });
 
 // ---------- topics ----------
@@ -191,14 +214,15 @@ app.post('/api/weeks/:id/carryover', (req, res) => {
         carriedFromWeekId: src.weekId,
       };
       db.prepare(
-        `INSERT INTO tasks (id, week_id, topic_id, title, time_of_day, estimate_minutes,
+        `INSERT INTO tasks (id, week_id, topic_id, title, description, time_of_day, estimate_minutes,
            assigned_date, bundle_id, sort_order, completed, completed_at, carried_from_week_id)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, NULL, ?)`,
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, NULL, ?)`,
       ).run(
         task.id,
         task.weekId,
         task.topicId,
         task.title,
+        task.description,
         task.timeOfDay,
         task.estimateMinutes,
         task.assignedDate,
@@ -241,6 +265,7 @@ app.post('/api/tasks', (req, res) => {
     weekId: body.weekId,
     topicId: body.topicId,
     title: body.title.trim(),
+    description: parseDescription(body.description),
     timeOfDay: parseTimeOfDay(body.timeOfDay),
     estimateMinutes: parseEstimate(body.estimateMinutes),
     assignedDate,
@@ -251,14 +276,15 @@ app.post('/api/tasks', (req, res) => {
     carriedFromWeekId: null,
   };
   db.prepare(
-    `INSERT INTO tasks (id, week_id, topic_id, title, time_of_day, estimate_minutes,
+    `INSERT INTO tasks (id, week_id, topic_id, title, description, time_of_day, estimate_minutes,
        assigned_date, bundle_id, sort_order, completed, completed_at, carried_from_week_id)
-     VALUES (?, ?, ?, ?, ?, ?, ?, NULL, ?, 0, NULL, NULL)`,
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, 0, NULL, NULL)`,
   ).run(
     task.id,
     task.weekId,
     task.topicId,
     task.title,
+    task.description,
     task.timeOfDay,
     task.estimateMinutes,
     task.assignedDate,
@@ -281,6 +307,7 @@ app.patch('/api/tasks/:id', (req, res) => {
     if (!getTopic(patch.topicId)) throw new ApiError(400, 'unknown topic');
     next.topicId = patch.topicId;
   }
+  if (patch.description !== undefined) next.description = parseDescription(patch.description);
   if (patch.timeOfDay !== undefined) next.timeOfDay = parseTimeOfDay(patch.timeOfDay);
   if (patch.estimateMinutes !== undefined) next.estimateMinutes = parseEstimate(patch.estimateMinutes);
   if (patch.sortOrder !== undefined) next.sortOrder = patch.sortOrder;
@@ -306,11 +333,12 @@ app.patch('/api/tasks/:id', (req, res) => {
   }
 
   db.prepare(
-    `UPDATE tasks SET topic_id = ?, title = ?, time_of_day = ?, estimate_minutes = ?,
+    `UPDATE tasks SET topic_id = ?, title = ?, description = ?, time_of_day = ?, estimate_minutes = ?,
        assigned_date = ?, sort_order = ?, completed = ?, completed_at = ? WHERE id = ?`,
   ).run(
     next.topicId,
     next.title,
+    next.description,
     next.timeOfDay,
     next.estimateMinutes,
     next.assignedDate,

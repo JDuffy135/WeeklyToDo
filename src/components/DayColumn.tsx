@@ -1,7 +1,7 @@
 import { useDroppable } from '@dnd-kit/core';
 import { useStore } from '../store';
 import type { Bundle, Task, Topic, Week } from '../types';
-import { dayName, formatMinutes, shortDate, todayISO } from '../utils/dates';
+import { dayName, formatEstimate, shortDate, todayISO } from '../utils/dates';
 import { BundleCard } from './BundleCard';
 import { TaskCard } from './TaskCard';
 
@@ -75,7 +75,7 @@ export function DayColumn({
         <div className="day-header-actions">
           {totalMinutes > 0 && !isOff && (
             <span className="day-total" title="Total estimated time">
-              {formatMinutes(totalMinutes)}
+              {formatEstimate(totalMinutes)}
             </span>
           )}
           {week && (

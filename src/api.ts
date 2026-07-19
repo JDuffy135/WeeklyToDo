@@ -30,6 +30,12 @@ export const api = {
   deleteTopic: (id: string, weekId: string) =>
     request<Topic>(`/api/topics/${id}?weekId=${weekId}`, { method: 'DELETE' }),
 
+  saveColors: (colors: string[]) =>
+    request<{ savedColors: string[] }>('/api/settings/savedColors', {
+      method: 'PUT',
+      body: JSON.stringify({ colors }),
+    }),
+
   putWeek: (week: Week) =>
     request<Week>(`/api/weeks/${week.id}`, { method: 'PUT', body: JSON.stringify(week) }),
   carryover: (weekId: string, taskIds: string[]) =>

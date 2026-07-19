@@ -7,11 +7,22 @@ import { ConfirmDialog } from './ConfirmDialog';
 interface Props {
   weekId: string;
   week: Week | undefined;
+  theme: 'light' | 'dark';
+  onToggleTheme: () => void;
   onNavigate: (weekId: string) => void;
   onOpenTopics: () => void;
+  onOpenCalendar: () => void;
 }
 
-export function WeekHeader({ weekId, week, onNavigate, onOpenTopics }: Props) {
+export function WeekHeader({
+  weekId,
+  week,
+  theme,
+  onToggleTheme,
+  onNavigate,
+  onOpenTopics,
+  onOpenCalendar,
+}: Props) {
   const store = useStore();
   const [budgetDialog, setBudgetDialog] = useState(false);
   const [budgetInput, setBudgetInput] = useState(week?.offDayBudget ?? 0);
@@ -58,7 +69,17 @@ export function WeekHeader({ weekId, week, onNavigate, onOpenTopics }: Props) {
             Off days: {week.offDays.length}/{week.offDayBudget}
           </button>
         )}
+        <button onClick={onOpenCalendar} title="Jump to a specific week">
+          📅 Calendar
+        </button>
         <button onClick={onOpenTopics}>Topics</button>
+        <button
+          className="icon-btn theme-toggle"
+          onClick={onToggleTheme}
+          title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+        >
+          {theme === 'dark' ? '☀️' : '🌙'}
+        </button>
       </div>
 
       {budgetDialog && week && (

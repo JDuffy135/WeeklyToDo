@@ -1,6 +1,9 @@
 :root {
   --bg: #f4f5f7;
   --panel: #ffffff;
+  --card: #ffffff;
+  --subtle: #f8fafc;
+  --hover: #f0f2f5;
   --border: #e2e4e9;
   --text: #1f2430;
   --muted: #6b7280;
@@ -8,8 +11,76 @@
   --primary-dark: #2563eb;
   --danger: #ef4444;
   --today: #eff6ff;
+  --off-bg: #fafaf9;
+  --drop-bg: #f0f7ff;
+  --overlay: rgba(15, 23, 42, 0.45);
+  --accent-soft: #dbeafe;
+  --accent-text: #1d4ed8;
+  --tag-bg: #f1f5f9;
+  --tod-morning-bg: #fef9c3;
+  --tod-morning-text: #a16207;
+  --tod-afternoon-bg: #ffedd5;
+  --tod-afternoon-text: #c2410c;
+  --tod-evening-bg: #e0e7ff;
+  --tod-evening-text: #4338ca;
+  --carried-bg: #dcfce7;
+  --carried-text: #15803d;
+  --bundle-bg: #eef2ff;
+  --bundle-border: #c7d2fe;
+  --bundle-accent: #818cf8;
+  --bundle-badge-bg: #c7d2fe;
+  --bundle-badge-text: #3730a3;
+  --warning-bg: #fef3c7;
+  --warning-border: #fde68a;
+  --warning-text: #92400e;
+  --past-badge-bg: #fef3c7;
+  --past-badge-text: #b45309;
   --radius: 10px;
   --shadow: 0 1px 3px rgba(16, 24, 40, 0.08);
+  --shadow-drag: 0 8px 20px rgba(16, 24, 40, 0.18);
+  --shadow-modal: 0 20px 50px rgba(16, 24, 40, 0.3);
+}
+
+[data-theme='dark'] {
+  --bg: #0f1218;
+  --panel: #171b23;
+  --card: #1e232e;
+  --subtle: #1a1f29;
+  --hover: #242a36;
+  --border: #2c3340;
+  --text: #e5e9f0;
+  --muted: #8b94a3;
+  --primary: #3b82f6;
+  --primary-dark: #2563eb;
+  --danger: #ef4444;
+  --today: #16233a;
+  --off-bg: #141821;
+  --drop-bg: #16233a;
+  --overlay: rgba(0, 0, 0, 0.6);
+  --accent-soft: #1e3a5f;
+  --accent-text: #93c5fd;
+  --tag-bg: #262d3a;
+  --tod-morning-bg: #3a3417;
+  --tod-morning-text: #fde047;
+  --tod-afternoon-bg: #3b2a1a;
+  --tod-afternoon-text: #fdba74;
+  --tod-evening-bg: #272c4a;
+  --tod-evening-text: #a5b4fc;
+  --carried-bg: #17301f;
+  --carried-text: #6ee7a0;
+  --bundle-bg: #232842;
+  --bundle-border: #3d4573;
+  --bundle-accent: #818cf8;
+  --bundle-badge-bg: #3d4573;
+  --bundle-badge-text: #c7d2fe;
+  --warning-bg: #33290f;
+  --warning-border: #57430f;
+  --warning-text: #fbbf24;
+  --past-badge-bg: #33290f;
+  --past-badge-text: #fbbf24;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-drag: 0 8px 20px rgba(0, 0, 0, 0.55);
+  --shadow-modal: 0 20px 50px rgba(0, 0, 0, 0.65);
 }
 
 * {
@@ -35,7 +106,7 @@ button {
 }
 
 button:hover:not(:disabled) {
-  background: #f0f2f5;
+  background: var(--hover);
 }
 
 button:disabled {
@@ -65,14 +136,19 @@ button:disabled {
 }
 
 input,
-select {
+select,
+textarea {
   font: inherit;
   padding: 7px 10px;
   border: 1px solid var(--border);
   border-radius: 8px;
-  background: #fff;
+  background: var(--card);
   color: var(--text);
   width: 100%;
+}
+
+textarea {
+  resize: vertical;
 }
 
 .icon-btn {
@@ -118,12 +194,18 @@ select {
 
 .week-nav {
   display: flex;
+  align-items: center;
   gap: 6px;
 }
 
 .week-actions {
   display: flex;
+  align-items: center;
   gap: 8px;
+}
+
+.theme-toggle {
+  font-size: 16px;
 }
 
 .badge {
@@ -136,13 +218,13 @@ select {
 }
 
 .badge-current {
-  background: #dbeafe;
-  color: #1d4ed8;
+  background: var(--accent-soft);
+  color: var(--accent-text);
 }
 
 .badge-past {
-  background: #fef3c7;
-  color: #b45309;
+  background: var(--past-badge-bg);
+  color: var(--past-badge-text);
 }
 
 .board {
@@ -162,8 +244,33 @@ select {
   overflow-y: auto;
 }
 
+.pool.collapsed {
+  width: 44px;
+  min-width: 44px;
+  padding: 10px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  overflow: hidden;
+}
+
+.pool-rail-label {
+  writing-mode: vertical-rl;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.pool-toggle {
+  font-size: 15px;
+  font-weight: 700;
+}
+
 .pool.drop-over {
-  background: #f0f7ff;
+  background: var(--drop-bg);
 }
 
 .pool-header {
@@ -176,6 +283,9 @@ select {
 .pool-header h2 {
   font-size: 15px;
   margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .pool-actions {
@@ -206,7 +316,7 @@ select {
 }
 
 .bundle-builder {
-  background: #f8fafc;
+  background: var(--subtle);
   border: 1px dashed var(--border);
   border-radius: var(--radius);
   padding: 10px;
@@ -220,6 +330,7 @@ select {
   color: var(--muted);
   font-size: 12.5px;
   margin: 4px 0;
+  font-weight: 400;
 }
 
 .empty {
@@ -231,7 +342,7 @@ select {
 
 .days {
   display: grid;
-  grid-template-columns: repeat(7, minmax(160px, 1fr));
+  grid-template-columns: repeat(7, minmax(375px, 1fr));
   gap: 10px;
   padding: 14px;
   flex: 1;
@@ -258,7 +369,7 @@ select {
 }
 
 .day.off {
-  background: #fafaf9;
+  background: var(--off-bg);
   border-style: dashed;
   opacity: 0.7;
 }
@@ -294,8 +405,8 @@ select {
 
 .day-total {
   font-size: 11.5px;
-  color: var(--primary-dark);
-  background: #dbeafe;
+  color: var(--accent-text);
+  background: var(--accent-soft);
   padding: 2px 7px;
   border-radius: 999px;
   font-weight: 600;
@@ -328,7 +439,7 @@ select {
 /* ---------- cards ---------- */
 
 .task-card {
-  background: #fff;
+  background: var(--card);
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 8px 9px;
@@ -341,7 +452,7 @@ select {
 .task-card.dragging {
   opacity: 0.9;
   cursor: grabbing;
-  box-shadow: 0 8px 20px rgba(16, 24, 40, 0.18);
+  box-shadow: var(--shadow-drag);
 }
 
 .task-card.selected {
@@ -367,6 +478,37 @@ select {
 .task-title {
   flex: 1;
   line-height: 1.35;
+}
+
+.task-title.has-description {
+  cursor: pointer;
+}
+
+.task-title.has-description:hover {
+  color: var(--primary);
+}
+
+.desc-caret {
+  display: inline-block;
+  margin-left: 5px;
+  color: var(--muted);
+  font-size: 12px;
+  transition: transform 0.12s;
+}
+
+.desc-caret.open {
+  transform: rotate(180deg);
+}
+
+.task-description {
+  margin: 6px 0 0;
+  padding: 6px 8px;
+  background: var(--subtle);
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+  white-space: pre-wrap;
 }
 
 .edit-btn {
@@ -398,36 +540,36 @@ select {
   font-size: 10.5px;
   padding: 1.5px 7px;
   border-radius: 999px;
-  background: #f1f5f9;
+  background: var(--tag-bg);
   color: var(--muted);
   font-weight: 500;
 }
 
 .tod-morning {
-  background: #fef9c3;
-  color: #a16207;
+  background: var(--tod-morning-bg);
+  color: var(--tod-morning-text);
 }
 
 .tod-afternoon {
-  background: #ffedd5;
-  color: #c2410c;
+  background: var(--tod-afternoon-bg);
+  color: var(--tod-afternoon-text);
 }
 
 .tod-evening {
-  background: #e0e7ff;
-  color: #4338ca;
+  background: var(--tod-evening-bg);
+  color: var(--tod-evening-text);
 }
 
 .tag-carried {
-  background: #dcfce7;
-  color: #15803d;
+  background: var(--carried-bg);
+  color: var(--carried-text);
 }
 
 /* ---------- bundles ---------- */
 
 .bundle-card {
-  border: 2px solid #c7d2fe;
-  background: #eef2ff;
+  border: 2px solid var(--bundle-border);
+  background: var(--bundle-bg);
   border-radius: var(--radius);
   padding: 6px;
   position: relative;
@@ -435,7 +577,7 @@ select {
 
 .bundle-card.dragging {
   opacity: 0.92;
-  box-shadow: 0 10px 24px rgba(16, 24, 40, 0.2);
+  box-shadow: var(--shadow-drag);
 }
 
 .bundle-header {
@@ -448,7 +590,7 @@ select {
 }
 
 .bundle-grip {
-  color: #818cf8;
+  color: var(--bundle-accent);
 }
 
 .bundle-name {
@@ -457,8 +599,8 @@ select {
 
 .bundle-progress {
   font-size: 11.5px;
-  background: #c7d2fe;
-  color: #3730a3;
+  background: var(--bundle-badge-bg);
+  color: var(--bundle-badge-text);
   border-radius: 999px;
   padding: 1px 8px;
 }
@@ -506,7 +648,7 @@ select {
   top: 4px;
   right: 4px;
   color: var(--danger);
-  background: #fff;
+  background: var(--card);
   border: 1px solid var(--border);
 }
 
@@ -521,7 +663,7 @@ select {
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.45);
+  background: var(--overlay);
   display: grid;
   place-items: center;
   z-index: 100;
@@ -534,7 +676,7 @@ select {
   width: min(480px, calc(100vw - 40px));
   max-height: 85vh;
   overflow-y: auto;
-  box-shadow: 0 20px 50px rgba(16, 24, 40, 0.3);
+  box-shadow: var(--shadow-modal);
 }
 
 .modal h2 {
@@ -600,9 +742,9 @@ select {
 }
 
 .warning {
-  background: #fef3c7;
-  border: 1px solid #fde68a;
-  color: #92400e;
+  background: var(--warning-bg);
+  border: 1px solid var(--warning-border);
+  color: var(--warning-text);
   padding: 10px 12px;
   border-radius: 8px;
   line-height: 1.45;
@@ -655,6 +797,7 @@ select {
   display: flex;
   gap: 6px;
   flex: 1;
+  align-items: center;
 }
 
 .topic-add {
@@ -665,9 +808,29 @@ select {
   padding-top: 14px;
 }
 
+.color-picker-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.color-input {
+  width: 44px;
+  min-width: 44px;
+  height: 34px;
+  padding: 2px;
+  cursor: pointer;
+}
+
 .palette {
   display: flex;
   gap: 6px;
+  flex-wrap: wrap;
+}
+
+.swatch-wrap {
+  position: relative;
+  display: inline-block;
 }
 
 .swatch {
@@ -682,6 +845,102 @@ select {
   border-color: var(--text);
 }
 
+.swatch-remove {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 15px;
+  height: 15px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 10px;
+  line-height: 1;
+  background: var(--panel);
+  color: var(--danger);
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+
+.swatch-wrap:hover .swatch-remove {
+  opacity: 1;
+}
+
+/* ---------- year calendar ---------- */
+
+.calendar-modal {
+  width: min(720px, calc(100vw - 40px));
+}
+
+.calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.calendar-header h2 {
+  margin: 0;
+}
+
+.calendar-year {
+  font-weight: 700;
+  font-size: 15px;
+  min-width: 46px;
+  text-align: center;
+}
+
+.calendar-months {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 14px;
+}
+
+.calendar-month h3 {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  margin: 0 0 6px;
+}
+
+.calendar-week {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  text-align: left;
+  margin-bottom: 4px;
+  font-size: 13px;
+  padding: 6px 10px;
+}
+
+.calendar-week.viewing {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+.calendar-week.current {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.calendar-week .badge {
+  margin-left: auto;
+}
+
+.calendar-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--primary);
+  margin-left: auto;
+}
+
+.calendar-week .badge + .calendar-dot,
+.calendar-week .badge ~ .calendar-dot {
+  margin-left: 4px;
+}
+
 /* ---------- carryover ---------- */
 
 .carry-list {
@@ -693,8 +952,8 @@ select {
 }
 
 .carry-bundle {
-  border: 1px solid #c7d2fe;
-  background: #eef2ff;
+  border: 1px solid var(--bundle-border);
+  background: var(--bundle-bg);
   border-radius: 8px;
   padding: 8px;
 }

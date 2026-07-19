@@ -24,6 +24,7 @@ CREATE TABLE IF NOT EXISTS tasks (
   week_id TEXT NOT NULL,
   topic_id TEXT NOT NULL,
   title TEXT NOT NULL,
+  description TEXT,
   time_of_day TEXT,
   estimate_minutes INTEGER,
   assigned_date TEXT,
@@ -32,6 +33,11 @@ CREATE TABLE IF NOT EXISTS tasks (
   completed INTEGER NOT NULL DEFAULT 0,
   completed_at TEXT,
   carried_from_week_id TEXT
+);
+
+CREATE TABLE IF NOT EXISTS settings (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL
 );
 
 CREATE INDEX IF NOT EXISTS idx_tasks_week ON tasks (week_id);

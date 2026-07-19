@@ -19,6 +19,8 @@ interface Store {
   updateTopic: (id: string, patch: { name?: string; color?: string }) => Promise<boolean>;
   deleteTopic: (id: string, weekId: string) => Promise<boolean>;
 
+  saveColors: (colors: string[]) => Promise<boolean>;
+
   putWeek: (week: Week) => Promise<boolean>;
   carryover: (weekId: string, taskIds: string[]) => Promise<boolean>;
 
@@ -92,6 +94,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       run(async () => {
         const topic = await api.deleteTopic(id, weekId);
         return { topics: state!.topics.map((t) => (t.id === id ? topic : t)) };
+      }),
+
+    saveColors: (colors) =>
+      run(async () => {
+        const res = await api.saveColors(colors);
+        return { settings: { ...state!.settings, savedColors: res.savedColors } };
       }),
 
     putWeek: (week) =>

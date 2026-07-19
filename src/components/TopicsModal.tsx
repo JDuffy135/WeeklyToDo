@@ -2,31 +2,57 @@ import { useState, type FormEvent } from 'react';
 import { useStore } from '../store';
 import type { Topic } from '../types';
 
-const PALETTE = [
-  '#3b82f6',
-  '#8b5cf6',
-  '#ec4899',
-  '#ef4444',
-  '#f59e0b',
-  '#10b981',
-  '#14b8a6',
-  '#6b7280',
-];
-
 interface Props {
   weekId: string;
   topics: Topic[];
   onClose: () => void;
 }
 
+interface SwatchRowProps {
+  colors: string[];
+  active: string;
+  onPick: (color: string) => void;
+  onRemove: (color: string) => void;
+}
+
+function SwatchRow({ colors, active, onPick, onRemove }: SwatchRowProps) {
+  if (colors.length === 0) return null;
+  return (
+    <div className="palette">
+      {colors.map((c) => (
+        <span className="swatch-wrap" key={c}>
+          <button
+            type="button"
+            className={`swatch${active.toLowerCase() === c ? ' active' : ''}`}
+            style={{ background: c }}
+            onClick={() => onPick(c)}
+            title={c}
+          />
+          <button
+            type="button"
+            className="swatch-remove"
+            onClick={() => onRemove(c)}
+            title="Remove saved color"
+          >
+            ×
+          </button>
+        </span>
+      ))}
+    </div>
+  );
+}
+
 export function TopicsModal({ weekId, topics, onClose }: Props) {
   const store = useStore();
+  const savedColors = store.state?.settings.savedColors ?? [];
   const [name, setName] = useState('');
-  const [color, setColor] = useState(PALETTE[0]);
+  const [color, setColor] = useState(savedColors[0] ?? '#3b82f6');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editName, setEditName] = useState('');
+  const [editColor, setEditColor] = useState('#3b82f6');
 
   const active = topics.filter((t) => !t.deleted);
+  const isSaved = (c: string) => savedColors.includes(c.toLowerCase());
 
   async function addTopic(e: FormEvent) {
     e.preventDefault();
@@ -53,11 +79,18 @@ export function TopicsModal({ weekId, topics, onClose }: Props) {
                   className="topic-edit"
                   onSubmit={async (e) => {
                     e.preventDefault();
-                    const ok = await store.updateTopic(t.id, { name: editName });
+                    const ok = await store.updateTopic(t.id, { name: editName, color: editColor });
                     if (ok) setEditingId(null);
                   }}
                 >
                   <input autoFocus value={editName} onChange={(e) => setEditName(e.target.value)} />
+                  <input
+                    type="color"
+                    className="color-input"
+                    value={editColor}
+                    onChange={(e) => setEditColor(e.target.value)}
+                    title="Topic color"
+                  />
                   <button type="submit" className="btn-primary">
                     Save
                   </button>
@@ -74,8 +107,9 @@ export function TopicsModal({ weekId, topics, onClose }: Props) {
                     onClick={() => {
                       setEditingId(t.id);
                       setEditName(t.name);
+                      setEditColor(t.color);
                     }}
-                    title="Rename"
+                    title="Edit name & color"
                   >
                     ✎
                   </button>
@@ -99,18 +133,29 @@ export function TopicsModal({ weekId, topics, onClose }: Props) {
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
-          <div className="palette">
-            {PALETTE.map((c) => (
-              <button
-                type="button"
-                key={c}
-                className={`swatch${color === c ? ' active' : ''}`}
-                style={{ background: c }}
-                onClick={() => setColor(c)}
-                title={c}
-              />
-            ))}
+          <div className="color-picker-row">
+            <input
+              type="color"
+              className="color-input"
+              value={color}
+              onChange={(e) => setColor(e.target.value)}
+              title="Pick any color"
+            />
+            <button
+              type="button"
+              onClick={() => store.saveColors([...savedColors, color.toLowerCase()])}
+              disabled={isSaved(color)}
+              title={isSaved(color) ? 'Already saved' : 'Save this color for future use'}
+            >
+              Save color
+            </button>
           </div>
+          <SwatchRow
+            colors={savedColors}
+            active={color}
+            onPick={setColor}
+            onRemove={(c) => store.saveColors(savedColors.filter((x) => x !== c))}
+          />
           <button type="submit" className="btn-primary" disabled={!name.trim()}>
             Add topic
           </button>

@@ -1,7 +1,8 @@
 import { useDraggable } from '@dnd-kit/core';
+import { useState } from 'react';
 import { useStore } from '../store';
 import type { Task, Topic } from '../types';
-import { formatMinutes } from '../utils/dates';
+import { formatEstimate } from '../utils/dates';
 
 interface Props {
   task: Task;
@@ -25,7 +26,9 @@ export function TaskCard({
   onToggleSelect,
 }: Props) {
   const store = useStore();
+  const [showDescription, setShowDescription] = useState(false);
   const topic = topics.find((t) => t.id === task.topicId);
+  const hasDescription = !!task.description;
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: `task:${task.id}`,
     disabled: !draggable || selectable,
@@ -59,7 +62,23 @@ export function TaskCard({
             />
           )
         )}
-        <span className="task-title">{task.title}</span>
+        <span
+          className={`task-title${hasDescription && !selectable ? ' has-description' : ''}`}
+          onClick={
+            hasDescription && !selectable
+              ? (e) => {
+                  e.stopPropagation();
+                  setShowDescription((v) => !v);
+                }
+              : undefined
+          }
+          title={hasDescription && !selectable ? 'Show description' : undefined}
+        >
+          {task.title}
+          {hasDescription && !selectable && (
+            <span className={`desc-caret${showDescription ? ' open' : ''}`}>⌄</span>
+          )}
+        </span>
         {!selectable && onEdit && (
           <button
             className="icon-btn edit-btn"
@@ -74,6 +93,9 @@ export function TaskCard({
           </button>
         )}
       </div>
+      {hasDescription && !selectable && showDescription && (
+        <p className="task-description">{task.description}</p>
+      )}
       <div className="task-meta">
         {topic && (
           <span className="chip" style={{ background: topic.color }}>
@@ -82,7 +104,7 @@ export function TaskCard({
         )}
         {task.timeOfDay && <span className={`tag tod-${task.timeOfDay}`}>{task.timeOfDay}</span>}
         {task.estimateMinutes != null && (
-          <span className="tag tag-time">{formatMinutes(task.estimateMinutes)}</span>
+          <span className="tag tag-time">{formatEstimate(task.estimateMinutes)}</span>
         )}
         {task.carriedFromWeekId && <span className="tag tag-carried" title={`Carried over from the week of ${task.carriedFromWeekId}`}>↻</span>}
       </div>

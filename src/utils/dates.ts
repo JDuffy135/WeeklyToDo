@@ -64,9 +64,25 @@ export function weekLabel(weekId: string): string {
   return `${startStr} – ${endStr}`;
 }
 
-export function formatMinutes(min: number): string {
+/**
+ * Estimates are stored in minutes (multiples of 15). Under an hour shows as
+ * minutes, an hour or more as decimal hours; 0 means "less than 15 minutes".
+ */
+export function formatEstimate(min: number): string {
+  if (min === 0) return '<15m';
   if (min < 60) return `${min}m`;
-  const h = Math.floor(min / 60);
-  const m = min % 60;
-  return m === 0 ? `${h}h` : `${h}h ${m}m`;
+  const h = min / 60;
+  return `${Number.isInteger(h) ? h : parseFloat(h.toFixed(2))}h`;
+}
+
+/** All Mondays whose date falls within the given year. */
+export function mondaysOfYear(year: number): string[] {
+  const mondays: string[] = [];
+  const d = fromISODate(getMonday(new Date(year, 0, 1)));
+  if (d.getFullYear() < year) d.setDate(d.getDate() + 7);
+  while (d.getFullYear() === year) {
+    mondays.push(toISODate(d));
+    d.setDate(d.getDate() + 7);
+  }
+  return mondays;
 }

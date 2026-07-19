@@ -6,7 +6,7 @@ import {
   useSensors,
   type DragEndEvent,
 } from '@dnd-kit/core';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { CarryoverModal } from './components/CarryoverModal';
 import { DayColumn } from './components/DayColumn';
 import { NewWeekSetup } from './components/NewWeekSetup';
@@ -14,9 +14,18 @@ import { TaskForm, type TaskFormRequest } from './components/TaskForm';
 import { TaskPool } from './components/TaskPool';
 import { TopicsModal } from './components/TopicsModal';
 import { WeekHeader } from './components/WeekHeader';
+import { YearCalendar } from './components/YearCalendar';
 import { useStore } from './store';
 import type { Bundle, Task } from './types';
 import { currentWeekId, prevWeekId, todayISO, weekDates } from './utils/dates';
+
+type Theme = 'light' | 'dark';
+
+function initialTheme(): Theme {
+  const saved = localStorage.getItem('theme');
+  if (saved === 'light' || saved === 'dark') return saved;
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
 
 export default function App() {
   const store = useStore();
@@ -24,6 +33,13 @@ export default function App() {
   const [weekId, setWeekId] = useState(currentWeekId());
   const [taskForm, setTaskForm] = useState<TaskFormRequest | null>(null);
   const [topicsOpen, setTopicsOpen] = useState(false);
+  const [calendarOpen, setCalendarOpen] = useState(false);
+  const [theme, setTheme] = useState<Theme>(initialTheme);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem('theme', theme);
+  }, [theme]);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -87,8 +103,11 @@ export default function App() {
         <WeekHeader
           weekId={weekId}
           week={week}
+          theme={theme}
+          onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
           onNavigate={setWeekId}
           onOpenTopics={() => setTopicsOpen(true)}
+          onOpenCalendar={() => setCalendarOpen(true)}
         />
         <div className="board">
           <TaskPool
@@ -123,6 +142,14 @@ export default function App() {
       )}
       {topicsOpen && (
         <TopicsModal weekId={weekId} topics={state.topics} onClose={() => setTopicsOpen(false)} />
+      )}
+      {calendarOpen && (
+        <YearCalendar
+          viewedWeekId={weekId}
+          weeksWithTasks={new Set(state.tasks.map((t) => t.weekId))}
+          onNavigate={setWeekId}
+          onClose={() => setCalendarOpen(false)}
+        />
       )}
       {needsSetup && <NewWeekSetup weekId={weekId} />}
       {needsCarryover && !needsSetup && (

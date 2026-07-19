@@ -20,6 +20,14 @@ export function TaskPool({ weekId, tasks, bundles, topics, onAddTask, onEditTask
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
   const [bundleName, setBundleName] = useState('');
+  const [collapsed, setCollapsed] = useState(() => localStorage.getItem('poolCollapsed') === '1');
+
+  const toggleCollapsed = () => {
+    setCollapsed((c) => {
+      localStorage.setItem('poolCollapsed', c ? '0' : '1');
+      return !c;
+    });
+  };
 
   const poolStandalone = tasks
     .filter((t) => t.assignedDate === null && t.bundleId === null)
@@ -47,10 +55,28 @@ export function TaskPool({ weekId, tasks, bundles, topics, onAddTask, onEditTask
     }
   }
 
+  if (collapsed) {
+    return (
+      <aside className={`pool collapsed${isOver ? ' drop-over' : ''}`} ref={setNodeRef}>
+        <button className="icon-btn pool-toggle" onClick={toggleCollapsed} title="Expand weekly pool">
+          ⟩
+        </button>
+        <span className="pool-rail-label">
+          Weekly pool{poolStandalone.length + bundles.length > 0 ? ` (${poolStandalone.length + bundles.length})` : ''}
+        </span>
+      </aside>
+    );
+  }
+
   return (
     <aside className={`pool${isOver ? ' drop-over' : ''}`} ref={setNodeRef}>
       <div className="pool-header">
-        <h2>Weekly pool</h2>
+        <h2>
+          Weekly pool
+          <button className="icon-btn pool-toggle" onClick={toggleCollapsed} title="Collapse weekly pool">
+            ⟨
+          </button>
+        </h2>
         <div className="pool-actions">
           <button className="btn-primary" onClick={onAddTask}>
             + Task
