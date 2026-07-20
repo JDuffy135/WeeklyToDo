@@ -1,4 +1,5 @@
 import { useDroppable } from '@dnd-kit/core';
+import { useState } from 'react';
 import { useStore } from '../store';
 import type { Bundle, Task, Topic, Week } from '../types';
 import { dayName, formatEstimate, shortDate, todayISO } from '../utils/dates';
@@ -9,6 +10,7 @@ interface Props {
   date: string;
   week: Week | undefined;
   isToday: boolean;
+  note: string;
   tasks: Task[]; // standalone tasks assigned to this day
   bundles: Bundle[]; // bundles assigned to this day
   allTasks: Task[]; // all tasks of the week (to resolve bundle members)
@@ -21,6 +23,7 @@ export function DayColumn({
   date,
   week,
   isToday,
+  note,
   tasks,
   bundles,
   allTasks,
@@ -29,7 +32,14 @@ export function DayColumn({
   onEditTask,
 }: Props) {
   const store = useStore();
+  const [editingNote, setEditingNote] = useState(false);
+  const [noteDraft, setNoteDraft] = useState('');
   const isOff = week?.offDays.includes(date) ?? false;
+
+  async function saveNote() {
+    const ok = await store.putDayNote(date, noteDraft);
+    if (ok) setEditingNote(false);
+  }
   const { setNodeRef, isOver } = useDroppable({ id: `day:${date}`, disabled: isOff });
 
   const hasContent = tasks.length > 0 || bundles.length > 0;
@@ -121,6 +131,45 @@ export function DayColumn({
           <button className="day-add" onClick={onAddTask} title={`Add a task directly to ${dayName(date)}`}>
             +
           </button>
+
+          {editingNote ? (
+            <div className="day-note-editor">
+              <textarea
+                autoFocus
+                rows={3}
+                value={noteDraft}
+                onChange={(e) => setNoteDraft(e.target.value)}
+                placeholder="How did the day go?"
+              />
+              <div className="day-note-actions">
+                <button className="btn-primary" onClick={saveNote}>
+                  Save
+                </button>
+                <button onClick={() => setEditingNote(false)}>Cancel</button>
+              </div>
+            </div>
+          ) : note ? (
+            <div
+              className="day-note"
+              onClick={() => {
+                setNoteDraft(note);
+                setEditingNote(true);
+              }}
+              title="Edit reflection"
+            >
+              {note}
+            </div>
+          ) : (
+            <button
+              className="day-note-add"
+              onClick={() => {
+                setNoteDraft('');
+                setEditingNote(true);
+              }}
+            >
+              ✎ reflection
+            </button>
+          )}
         </div>
       )}
     </section>

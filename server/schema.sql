@@ -35,6 +35,11 @@ CREATE TABLE IF NOT EXISTS tasks (
   carried_from_week_id TEXT
 );
 
+CREATE TABLE IF NOT EXISTS day_notes (
+  date TEXT PRIMARY KEY,
+  note TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS settings (
   key TEXT PRIMARY KEY,
   value TEXT NOT NULL

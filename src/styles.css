@@ -436,6 +436,61 @@ textarea {
   margin-top: auto;
 }
 
+/* ---------- day reflection notes ---------- */
+
+.day-note {
+  background: var(--warning-bg);
+  border: 1px solid var(--warning-border);
+  color: var(--warning-text);
+  border-radius: 8px;
+  padding: 7px 9px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  cursor: pointer;
+}
+
+.day-note::before {
+  content: '✎ ';
+  opacity: 0.6;
+}
+
+.day-note-add {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  padding: 3px;
+  opacity: 0.55;
+  text-align: left;
+}
+
+.day-note-add:hover:not(:disabled) {
+  background: transparent;
+  opacity: 1;
+}
+
+.day-note-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.day-note-editor textarea {
+  font-size: 12.5px;
+}
+
+.day-note-actions {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+.day-note-actions button {
+  font-size: 12px;
+  padding: 3px 10px;
+}
+
 /* ---------- cards ---------- */
 
 .task-card {

@@ -30,6 +30,12 @@ export const api = {
   deleteTopic: (id: string, weekId: string) =>
     request<Topic>(`/api/topics/${id}?weekId=${weekId}`, { method: 'DELETE' }),
 
+  putDayNote: (date: string, note: string) =>
+    request<{ date: string; note: string }>(`/api/days/${date}/note`, {
+      method: 'PUT',
+      body: JSON.stringify({ note }),
+    }),
+
   saveColors: (colors: string[]) =>
     request<{ savedColors: string[] }>('/api/settings/savedColors', {
       method: 'PUT',

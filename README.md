@@ -32,6 +32,9 @@ Then open http://localhost:5173. This starts both the UI (Vite) and the API
   Changing the budget mid-week requires accepting a warning.
 - **History**: navigate to any past week (arrows or the 📅 Calendar year view);
   it stays editable so you can backfill days you forgot to log.
+- **Reflections**: every working day has a small "✎ reflection" slot at the
+  bottom — jot how the day went and read it back when browsing past weeks.
+  (Off days don't take notes; clearing a note deletes it.)
 - **Dark mode**: 🌙/☀️ toggle in the header; the choice sticks per machine.
 - **Carryover**: on a fresh week you're offered last week's unfinished tasks to
   copy forward (bundles included). Last week's record is never modified.

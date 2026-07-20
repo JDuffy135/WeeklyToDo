@@ -47,6 +47,8 @@ export interface AppState {
   bundles: Bundle[];
   weeks: Record<string, Week>;
   settings: Settings;
+  /** Reflection notes keyed by date ('YYYY-MM-DD'). */
+  dayNotes: Record<string, string>;
 }
 
 export interface NewTaskInput {

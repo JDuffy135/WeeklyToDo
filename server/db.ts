@@ -171,6 +171,14 @@ export function allTasks(): Task[] {
   );
 }
 
+export function allDayNotes(): Record<string, string> {
+  const rows = db.prepare('SELECT date, note FROM day_notes').all() as {
+    date: string;
+    note: string;
+  }[];
+  return Object.fromEntries(rows.map((r) => [r.date, r.note]));
+}
+
 export function bundleTasks(bundleId: string): Task[] {
   return (
     db.prepare('SELECT * FROM tasks WHERE bundle_id = ? ORDER BY sort_order').all(bundleId) as TaskRow[]

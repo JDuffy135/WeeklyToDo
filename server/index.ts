@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import type { NewTaskInput, Task, TaskPatch, TimeOfDay } from '../src/types.ts';
 import {
   allBundles,
+  allDayNotes,
   allTasks,
   allTopics,
   allWeeks,
@@ -59,6 +60,15 @@ function requireWeekDate(weekId: string, date: string) {
   if (diff < 0 || diff > 6) throw new ApiError(400, `date ${date} is not in week ${weekId}`);
 }
 
+/** Monday of the week containing the given date (local time). */
+function mondayOf(date: string): string {
+  const d = new Date(`${date}T00:00:00`);
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${m}-${day}`;
+}
+
 function assertNotOffDay(weekId: string, date: string) {
   const week = getWeek(weekId);
   if (week?.offDays.includes(date)) {
@@ -80,7 +90,35 @@ function nextSortOrder(weekId: string, assignedDate: string | null): number {
 app.get('/api/state', (_req, res) => {
   const weeks = Object.fromEntries(allWeeks().map((w) => [w.id, w]));
   const settings = { savedColors: getSetting<string[]>('savedColors', []) };
-  res.json({ topics: allTopics(), tasks: allTasks(), bundles: allBundles(), weeks, settings });
+  res.json({
+    topics: allTopics(),
+    tasks: allTasks(),
+    bundles: allBundles(),
+    weeks,
+    settings,
+    dayNotes: allDayNotes(),
+  });
+});
+
+// ---------- day notes ----------
+
+// Upsert the reflection note for a day; an empty note removes it.
+app.put('/api/days/:date/note', (req, res) => {
+  const date = req.params.date;
+  if (!isDate(date)) throw new ApiError(400, 'invalid date');
+  const note = typeof req.body.note === 'string' ? req.body.note.trim() : '';
+  const week = getWeek(mondayOf(date));
+  if (week?.offDays.includes(date)) {
+    throw new ApiError(409, `${date} is an off day — reflections are for working days`);
+  }
+  if (note === '') {
+    db.prepare('DELETE FROM day_notes WHERE date = ?').run(date);
+  } else {
+    db.prepare(
+      'INSERT INTO day_notes (date, note) VALUES (?, ?) ON CONFLICT(date) DO UPDATE SET note = excluded.note',
+    ).run(date, note);
+  }
+  res.json({ date, note });
 });
 
 // ---------- settings ----------

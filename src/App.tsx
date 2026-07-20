@@ -125,6 +125,7 @@ export default function App() {
                 date={date}
                 week={week}
                 isToday={date === today}
+                note={state.dayNotes[date] ?? ''}
                 tasks={weekTasks.filter((t) => t.assignedDate === date && !t.bundleId)}
                 bundles={weekBundles.filter((b) => bundleLocation(b) === date)}
                 allTasks={weekTasks}

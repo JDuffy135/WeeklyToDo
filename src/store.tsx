@@ -20,6 +20,7 @@ interface Store {
   deleteTopic: (id: string, weekId: string) => Promise<boolean>;
 
   saveColors: (colors: string[]) => Promise<boolean>;
+  putDayNote: (date: string, note: string) => Promise<boolean>;
 
   putWeek: (week: Week) => Promise<boolean>;
   carryover: (weekId: string, taskIds: string[]) => Promise<boolean>;
@@ -100,6 +101,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       run(async () => {
         const res = await api.saveColors(colors);
         return { settings: { ...state!.settings, savedColors: res.savedColors } };
+      }),
+
+    putDayNote: (date, note) =>
+      run(async () => {
+        const res = await api.putDayNote(date, note);
+        const dayNotes = { ...state!.dayNotes };
+        if (res.note === '') delete dayNotes[res.date];
+        else dayNotes[res.date] = res.note;
+        return { dayNotes };
       }),
 
     putWeek: (week) =>
